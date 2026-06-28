@@ -20,6 +20,13 @@ Spustí front-end ... v tomhle případě http v Chrome. Ale je možné zbuildov
 
 Při prvním spuštění, nastav URL na http://localhost:8080
 
+### První nastavení
+Je nutné nejdřív nastavit alespoň jednoho uživatele - a dát mu admin práva, aby mohl a) zakládat nové uživatele a b) doplňovat zásoby.
+
+Tohle se dá při startu toho druhého serveru udělat v chrome s end pointem ```/#/admin/users``` ... záleží, na kterém portě flutter nastartuje web server a tedy, když to třeba běží na ```http://localhost:62215/#/login``` tak se musí zavolat ```http://localhost:62215/#/admin/users```. Vzhledem k tomu, že si tady nehrajeme na přihlašovací hesla - tak tahle adresa je k dispozici všem.
+
+Pokud by se dodávala autentikace tak je nutné aplikaci upravit.
+
 ## Nasazení na RPI
 
 ### Lokální zbuildování web stránek
