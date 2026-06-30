@@ -261,6 +261,26 @@ class AppDatabase {
       'totalQuantity': totalQuantity,
       'targetQuantity': targetQuantity,
       'byBeverage': byBeverage,
+      'overallLeader': _queryLeader(''),
+      'todayLeader': _queryLeader("AND DATE(c.timestamp) = DATE('now')"),
+    };
+  }
+
+  Map<String, dynamic>? _queryLeader(String extraWhere) {
+    final rows = _db.select('''
+      SELECT u.name, SUM(c.quantity) AS total
+      FROM consumption c
+      JOIN users u ON u.id = c.user_id
+      JOIN beverages b ON b.id = c.beverage_id
+      WHERE b.counts_toward_target = 1 $extraWhere
+      GROUP BY c.user_id
+      ORDER BY total DESC
+      LIMIT 1
+    ''');
+    if (rows.isEmpty) return null;
+    return {
+      'name': rows.first['name'] as String,
+      'total': (rows.first['total'] as num).toDouble(),
     };
   }
 
