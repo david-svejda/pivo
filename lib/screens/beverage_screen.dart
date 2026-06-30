@@ -16,7 +16,14 @@ class BeverageScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Ahoj, ${user?.name ?? ''}!'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Ahoj, ${_vocative(user?.name ?? '')}!'),
+            Text('Vyber si pivo 🍺',
+                style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -260,4 +267,56 @@ class _ConsumeDialogState extends State<_ConsumeDialog> {
       ],
     );
   }
+}
+
+String _vocative(String name) {
+  if (name.isEmpty) return name;
+  final lower = name.toLowerCase();
+
+  // Already ends in a vowel that doesn't change in vocative.
+  if (lower.endsWith('e') || lower.endsWith('é') ||
+      lower.endsWith('í') || lower.endsWith('ý') ||
+      lower.endsWith('o') || lower.endsWith('ó') ||
+      lower.endsWith('u') || lower.endsWith('ů') || lower.endsWith('ú')) {
+    return name;
+  }
+
+  // -a / -á → -o  (Jana→Jano, Honza→Honzo, Sára→Sáro)
+  if (lower.endsWith('a') || lower.endsWith('á')) {
+    return '${name.substring(0, name.length - 1)}o';
+  }
+
+  // -el after consonant: mobile e  (Pavel→Pavle, Karel→Karle)
+  // When preceded by a vowel (Daniel) the e is not mobile → falls to default.
+  if (lower.endsWith('el') && name.length >= 3) {
+    const vowels = 'aeiouyáéíóúůýě';
+    if (!vowels.contains(lower[lower.length - 3])) {
+      return '${name.substring(0, name.length - 2)}le';
+    }
+  }
+
+  // -ek → -ku  (Radek→Radku, Marek→Marku)
+  if (lower.endsWith('ek')) {
+    return '${name.substring(0, name.length - 2)}ku';
+  }
+
+  // -j → -ji  (Ondřej→Ondřeji)
+  if (lower.endsWith('j')) {
+    return '${name}i';
+  }
+
+  // soft sibilants → -i  (Tomáš→Tomáši, Aleš→Aleši, Luboš→Luboši)
+  if (lower.endsWith('š') || lower.endsWith('č') ||
+      lower.endsWith('ž') || lower.endsWith('ř') ||
+      lower.endsWith('c')) {
+    return '${name}i';
+  }
+
+  // -k → -ku  (Patrik→Patriku, Dominik→Dominiku)
+  if (lower.endsWith('k')) {
+    return '${name}u';
+  }
+
+  // default: add -e  (Martin→Martine, Adam→Adame, Jakub→Jakube, Michal→Michale)
+  return '${name}e';
 }
