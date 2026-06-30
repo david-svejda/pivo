@@ -10,6 +10,7 @@ import 'screens/admin/stock_screen.dart';
 import 'screens/admin/reports_screen.dart';
 import 'screens/admin/users_screen.dart';
 import 'screens/admin/settings_screen.dart';
+import 'screens/statistics_screen.dart';
 import 'config/app_config.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -23,6 +24,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/stats', builder: (_, _) => const StatisticsScreen()),
       ShellRoute(
         builder: (context, state, child) => MainShell(child: child),
         routes: [

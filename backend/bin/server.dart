@@ -8,6 +8,7 @@ import 'package:pivo_backend/handlers/users_handler.dart';
 import 'package:pivo_backend/handlers/beverages_handler.dart';
 import 'package:pivo_backend/handlers/consumption_handler.dart';
 import 'package:pivo_backend/handlers/settings_handler.dart';
+import 'package:pivo_backend/handlers/stats_handler.dart';
 
 void main(List<String> args) async {
   final port = int.tryParse(Platform.environment['PORT'] ?? '') ?? 8080;
@@ -20,6 +21,7 @@ void main(List<String> args) async {
   api.mount('/beverages', beveragesRouter(db).call);
   api.mount('/consumption', consumptionRouter(db).call);
   api.mount('/settings', settingsRouter(db).call);
+  api.mount('/stats', statsRouter(db).call);
 
   Handler handler;
 

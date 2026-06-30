@@ -115,31 +115,44 @@ class _DrinkingProgressBar extends ConsumerWidget {
         final pct = (settings.progress * 100).toStringAsFixed(1);
         final consumed = _fmt(settings.totalConsumed);
         final target = _fmt(settings.drinkingTarget);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Cíl pití: $consumed / $target',
-                      style: Theme.of(context).textTheme.bodyMedium),
-                  Text('$pct %',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.bold)),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: settings.progress,
-                  minHeight: 10,
+        return InkWell(
+          onTap: () => context.push('/stats'),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Společný cíl: $consumed / $target',
+                        style: Theme.of(context).textTheme.bodyMedium),
+                    Row(
+                      children: [
+                        Text('$pct %',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.bold)),
+                        const SizedBox(width: 4),
+                        Icon(Icons.chevron_right,
+                            size: 18,
+                            color: Theme.of(context).colorScheme.outline),
+                      ],
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 4),
-            ],
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: settings.progress,
+                    minHeight: 30,
+                  ),
+                ),
+                const SizedBox(height: 4),
+              ],
+            ),
           ),
         );
       },

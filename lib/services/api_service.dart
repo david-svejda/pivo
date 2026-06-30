@@ -6,6 +6,7 @@ import '../models/beverage.dart';
 import '../models/consumption.dart';
 import '../models/drinking_settings.dart';
 import '../models/user_target_total.dart';
+import '../models/app_stats.dart';
 
 class ApiException implements Exception {
   final int statusCode;
@@ -180,6 +181,11 @@ class ApiService {
   Future<DrinkingSettings> getSettings() async {
     final data = await _get('settings');
     return DrinkingSettings.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<AppStats> getStats() async {
+    final data = await _get('stats');
+    return AppStats.fromJson(data as Map<String, dynamic>);
   }
 
   Future<DrinkingSettings> updateDrinkingTarget(double target) async {

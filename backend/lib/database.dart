@@ -225,6 +225,45 @@ class AppDatabase {
         }).toList();
   }
 
+  Map<String, dynamic> getStats() {
+    final rows = _db.select('''
+      SELECT b.name, b.counts_toward_target,
+             SUM(c.quantity)                    AS total_quantity,
+             SUM(c.quantity * b.price_per_unit) AS total_cost
+      FROM consumption c
+      JOIN beverages b ON b.id = c.beverage_id
+      GROUP BY c.beverage_id
+      ORDER BY total_quantity DESC
+    ''');
+
+    double totalCost = 0;
+    double totalQuantity = 0;
+    double targetQuantity = 0;
+    final byBeverage = <Map<String, dynamic>>[];
+
+    for (final row in rows) {
+      final qty = (row['total_quantity'] as num).toDouble();
+      final cost = (row['total_cost'] as num).toDouble();
+      final counts = (row['counts_toward_target'] as int) != 0;
+      totalCost += cost;
+      totalQuantity += qty;
+      if (counts) targetQuantity += qty;
+      byBeverage.add({
+        'name': row['name'] as String,
+        'totalQuantity': qty,
+        'totalCost': cost,
+        'countsTowardTarget': counts,
+      });
+    }
+
+    return {
+      'totalCost': totalCost,
+      'totalQuantity': totalQuantity,
+      'targetQuantity': targetQuantity,
+      'byBeverage': byBeverage,
+    };
+  }
+
   double getTotalConsumedTowardTarget() {
     final rows = _db.select('''
       SELECT COALESCE(SUM(c.quantity), 0) AS total
