@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../models/beverage.dart';
 import '../providers/auth_provider.dart';
 import '../providers/beverages_provider.dart';
@@ -17,6 +18,14 @@ class BeverageScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text('Ahoj, ${user?.name ?? ''}!'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Odhlásit',
+            onPressed: () {
+              ref.read(currentUserProvider.notifier).setUser(null);
+              context.go('/login');
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.read(beveragesProvider.notifier).refresh(),
@@ -80,9 +89,16 @@ class _BeverageCard extends ConsumerWidget {
     final outOfStock = beverage.amountInStock <= 0;
     final colors = Theme.of(context).colorScheme;
 
+    Color? cardColor;
+    if (outOfStock) {
+      cardColor = colors.surfaceContainerHighest;
+    } else if (!beverage.countsTowardTarget) {
+      cardColor = Colors.lightBlue.shade50;
+    }
+
     return Card(
       clipBehavior: Clip.antiAlias,
-      color: outOfStock ? colors.surfaceContainerHighest : null,
+      color: cardColor,
       child: InkWell(
         onTap: outOfStock
             ? null

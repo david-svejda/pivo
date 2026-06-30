@@ -33,6 +33,10 @@ Router consumptionRouter(AppDatabase db) {
     return _json(entries);
   });
 
+  router.get('/target-totals', (Request req) {
+    return _json(db.getUserTargetConsumption());
+  });
+
   router.get('/user/<id>', (Request req, String id) {
     final userId = int.tryParse(id);
     if (userId == null) return _error('invalid id', 400);

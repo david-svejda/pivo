@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../models/consumption.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/consumption_provider.dart';
 
 class ReportsScreen extends ConsumerWidget {
@@ -14,6 +16,14 @@ class ReportsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Přehled spotřeby'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Odhlásit',
+            onPressed: () {
+              ref.read(currentUserProvider.notifier).setUser(null);
+              context.go('/login');
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.read(reportProvider.notifier).refresh(),

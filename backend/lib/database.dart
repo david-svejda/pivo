@@ -21,13 +21,23 @@ class AppDatabase {
     ''');
     _db.execute('''
       CREATE TABLE IF NOT EXISTS beverages (
-        id               INTEGER PRIMARY KEY AUTOINCREMENT,
-        name             TEXT    NOT NULL,
-        amount_in_stock  REAL    NOT NULL DEFAULT 0,
-        price_per_unit   REAL    NOT NULL DEFAULT 0,
-        unit             TEXT    NOT NULL DEFAULT 'ks'
+        id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+        name                  TEXT    NOT NULL,
+        amount_in_stock       REAL    NOT NULL DEFAULT 0,
+        price_per_unit        REAL    NOT NULL DEFAULT 0,
+        unit                  TEXT    NOT NULL DEFAULT 'ks',
+        counts_toward_target  INTEGER NOT NULL DEFAULT 0
       )
     ''');
+    // Add column to existing databases that predate this field.
+    final bevCols = _db
+        .select('PRAGMA table_info(beverages)')
+        .map((r) => r['name'] as String)
+        .toSet();
+    if (!bevCols.contains('counts_toward_target')) {
+      _db.execute(
+          'ALTER TABLE beverages ADD COLUMN counts_toward_target INTEGER NOT NULL DEFAULT 0');
+    }
     _db.execute('''
       CREATE TABLE IF NOT EXISTS consumption (
         id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -35,6 +45,12 @@ class AppDatabase {
         beverage_id  INTEGER NOT NULL REFERENCES beverages(id),
         quantity     REAL    NOT NULL DEFAULT 1,
         timestamp    TEXT    NOT NULL
+      )
+    ''');
+    _db.execute('''
+      CREATE TABLE IF NOT EXISTS settings (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL
       )
     ''');
   }
@@ -78,31 +94,31 @@ class AppDatabase {
   List<Beverage> getBeverages() {
     return _db
         .select(
-            'SELECT id, name, amount_in_stock, price_per_unit, unit FROM beverages ORDER BY name')
+            'SELECT id, name, amount_in_stock, price_per_unit, unit, counts_toward_target FROM beverages ORDER BY name')
         .map(Beverage.fromRow)
         .toList();
   }
 
   Beverage? getBeverageById(int id) {
     final rows = _db.select(
-        'SELECT id, name, amount_in_stock, price_per_unit, unit FROM beverages WHERE id = ?',
+        'SELECT id, name, amount_in_stock, price_per_unit, unit, counts_toward_target FROM beverages WHERE id = ?',
         [id]);
     return rows.isEmpty ? null : Beverage.fromRow(rows.first);
   }
 
-  Beverage createBeverage(
-      String name, double amountInStock, double pricePerUnit, String unit) {
+  Beverage createBeverage(String name, double amountInStock,
+      double pricePerUnit, String unit, bool countsTowardTarget) {
     _db.execute(
-        'INSERT INTO beverages (name, amount_in_stock, price_per_unit, unit) VALUES (?, ?, ?, ?)',
-        [name, amountInStock, pricePerUnit, unit]);
+        'INSERT INTO beverages (name, amount_in_stock, price_per_unit, unit, counts_toward_target) VALUES (?, ?, ?, ?, ?)',
+        [name, amountInStock, pricePerUnit, unit, countsTowardTarget ? 1 : 0]);
     return getBeverageById(_db.lastInsertRowId)!;
   }
 
   Beverage? updateBeverage(int id, String name, double amountInStock,
-      double pricePerUnit, String unit) {
+      double pricePerUnit, String unit, bool countsTowardTarget) {
     _db.execute(
-        'UPDATE beverages SET name = ?, amount_in_stock = ?, price_per_unit = ?, unit = ? WHERE id = ?',
-        [name, amountInStock, pricePerUnit, unit, id]);
+        'UPDATE beverages SET name = ?, amount_in_stock = ?, price_per_unit = ?, unit = ?, counts_toward_target = ? WHERE id = ?',
+        [name, amountInStock, pricePerUnit, unit, countsTowardTarget ? 1 : 0, id]);
     return getBeverageById(id);
   }
 
@@ -171,5 +187,51 @@ class AppDatabase {
       GROUP BY c.user_id, c.beverage_id
       ORDER BY u.name, b.name
     ''').map(ReportEntry.fromRow).toList();
+  }
+
+  // ── Settings ───────────────────────────────────────────────────────────────
+
+  String? getSetting(String key) {
+    final rows = _db.select('SELECT value FROM settings WHERE key = ?', [key]);
+    return rows.isEmpty ? null : rows.first['value'] as String;
+  }
+
+  void setSetting(String key, String value) {
+    _db.execute(
+        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+        [key, value]);
+  }
+
+  double getDrinkingTarget() {
+    final v = getSetting('drinking_target');
+    return v == null ? 0 : (double.tryParse(v) ?? 0);
+  }
+
+  List<Map<String, dynamic>> getUserTargetConsumption() {
+    return _db.select('''
+      SELECT u.id AS user_id, u.name AS user_name,
+             COALESCE((
+               SELECT SUM(c.quantity)
+               FROM consumption c
+               JOIN beverages b ON b.id = c.beverage_id
+               WHERE c.user_id = u.id AND b.counts_toward_target = 1
+             ), 0) AS total
+      FROM users u
+      ORDER BY total DESC, u.name
+    ''').map((r) => {
+          'userId': r['user_id'] as int,
+          'userName': r['user_name'] as String,
+          'total': (r['total'] as num).toDouble(),
+        }).toList();
+  }
+
+  double getTotalConsumedTowardTarget() {
+    final rows = _db.select('''
+      SELECT COALESCE(SUM(c.quantity), 0) AS total
+      FROM consumption c
+      JOIN beverages b ON b.id = c.beverage_id
+      WHERE b.counts_toward_target = 1
+    ''');
+    return (rows.first['total'] as num).toDouble();
   }
 }

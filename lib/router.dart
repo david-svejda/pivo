@@ -9,6 +9,7 @@ import 'screens/my_summary_screen.dart';
 import 'screens/admin/stock_screen.dart';
 import 'screens/admin/reports_screen.dart';
 import 'screens/admin/users_screen.dart';
+import 'screens/admin/settings_screen.dart';
 import 'config/app_config.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -40,6 +41,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
               path: '/admin/users',
               builder: (_, _) => const AdminUsersScreen()),
+          GoRoute(
+              path: '/admin/settings',
+              builder: (_, _) => const AdminSettingsScreen()),
         ],
       ),
     ],
@@ -62,6 +66,7 @@ class MainShell extends ConsumerWidget {
       '/admin/stock',
       '/admin/reports',
       '/admin/users',
+      '/admin/settings',
     ];
     final tabs = user?.isAdmin == true ? adminTabs : userTabs;
 
@@ -85,6 +90,8 @@ class MainShell extends ConsumerWidget {
                 icon: Icon(Icons.bar_chart), label: 'Přehled'),
             const NavigationDestination(
                 icon: Icon(Icons.people), label: 'Lidé'),
+            const NavigationDestination(
+                icon: Icon(Icons.tune), label: 'Nastavení'),
           ],
         ],
       ),

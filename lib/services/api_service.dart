@@ -4,6 +4,8 @@ import '../config/app_config.dart';
 import '../models/user.dart';
 import '../models/beverage.dart';
 import '../models/consumption.dart';
+import '../models/drinking_settings.dart';
+import '../models/user_target_total.dart';
 
 class ApiException implements Exception {
   final int statusCode;
@@ -98,12 +100,14 @@ class ApiService {
     required double amountInStock,
     required double pricePerUnit,
     required String unit,
+    required bool countsTowardTarget,
   }) async {
     final data = await _post('beverages', {
       'name': name,
       'amountInStock': amountInStock,
       'pricePerUnit': pricePerUnit,
       'unit': unit,
+      'countsTowardTarget': countsTowardTarget,
     });
     return Beverage.fromJson(data as Map<String, dynamic>);
   }
@@ -114,12 +118,14 @@ class ApiService {
     required double amountInStock,
     required double pricePerUnit,
     required String unit,
+    required bool countsTowardTarget,
   }) async {
     final data = await _put('beverages/$id', {
       'name': name,
       'amountInStock': amountInStock,
       'pricePerUnit': pricePerUnit,
       'unit': unit,
+      'countsTowardTarget': countsTowardTarget,
     });
     return Beverage.fromJson(data as Map<String, dynamic>);
   }
@@ -155,10 +161,29 @@ class ApiService {
         .toList();
   }
 
+  Future<List<UserTargetTotal>> getUserTargetTotals() async {
+    final data = await _get('consumption/target-totals') as List;
+    return data
+        .map((e) => UserTargetTotal.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<List<ReportEntry>> getReport() async {
     final data = await _get('consumption/report') as List;
     return data
         .map((e) => ReportEntry.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  // ── Settings ──────────────────────────────────────────────────────────────
+
+  Future<DrinkingSettings> getSettings() async {
+    final data = await _get('settings');
+    return DrinkingSettings.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<DrinkingSettings> updateDrinkingTarget(double target) async {
+    final data = await _put('settings', {'drinkingTarget': target});
+    return DrinkingSettings.fromJson(data as Map<String, dynamic>);
   }
 }

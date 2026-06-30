@@ -22,12 +22,14 @@ class BeveragesNotifier extends AsyncNotifier<List<Beverage>> {
     required double amountInStock,
     required double pricePerUnit,
     required String unit,
+    required bool countsTowardTarget,
   }) async {
     final bev = await ref.read(apiServiceProvider).createBeverage(
           name: name,
           amountInStock: amountInStock,
           pricePerUnit: pricePerUnit,
           unit: unit,
+          countsTowardTarget: countsTowardTarget,
         );
     final current = state.value ?? [];
     state = AsyncData([...current, bev]);
@@ -39,6 +41,7 @@ class BeveragesNotifier extends AsyncNotifier<List<Beverage>> {
     required double amountInStock,
     required double pricePerUnit,
     required String unit,
+    required bool countsTowardTarget,
   }) async {
     final updated = await ref.read(apiServiceProvider).updateBeverage(
           id: id,
@@ -46,6 +49,7 @@ class BeveragesNotifier extends AsyncNotifier<List<Beverage>> {
           amountInStock: amountInStock,
           pricePerUnit: pricePerUnit,
           unit: unit,
+          countsTowardTarget: countsTowardTarget,
         );
     final current = state.value ?? [];
     state = AsyncData(current.map((b) => b.id == id ? updated : b).toList());

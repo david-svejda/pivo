@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../models/consumption.dart';
 import '../providers/auth_provider.dart';
+import '../providers/beverages_provider.dart';
 import '../providers/consumption_provider.dart';
 
 class MySummaryScreen extends ConsumerWidget {
@@ -49,7 +50,15 @@ class MySummaryScreen extends ConsumerWidget {
               ),
             );
           }
-          return _SummaryList(records: records, userName: user?.name ?? '');
+          final beverages = ref.watch(beveragesProvider).asData?.value ?? [];
+          final countsMap = {
+            for (final b in beverages) b.name: b.countsTowardTarget
+          };
+          return _SummaryList(
+            records: records,
+            userName: user?.name ?? '',
+            countsTowardTarget: countsMap,
+          );
         },
       ),
     );
@@ -59,7 +68,12 @@ class MySummaryScreen extends ConsumerWidget {
 class _SummaryList extends StatelessWidget {
   final List<ConsumptionRecord> records;
   final String userName;
-  const _SummaryList({required this.records, required this.userName});
+  final Map<String, bool> countsTowardTarget;
+  const _SummaryList({
+    required this.records,
+    required this.userName,
+    required this.countsTowardTarget,
+  });
 
   Map<String, _BevSummary> _aggregate() {
     final map = <String, _BevSummary>{};
@@ -71,12 +85,14 @@ class _SummaryList extends StatelessWidget {
           unit: s.unit,
           totalQuantity: s.totalQuantity + r.quantity,
           totalCost: s.totalCost + r.totalCost,
+          countsTowardTarget: s.countsTowardTarget,
         ),
         ifAbsent: () => _BevSummary(
           name: r.beverageName,
           unit: r.beverageUnit,
           totalQuantity: r.quantity,
           totalCost: r.totalCost,
+          countsTowardTarget: countsTowardTarget[r.beverageName] ?? true,
         ),
       );
     }
@@ -97,6 +113,9 @@ class _SummaryList extends StatelessWidget {
             children: [
               ...summary.values.map((s) => Card(
                     margin: const EdgeInsets.only(bottom: 8),
+                    color: s.countsTowardTarget
+                        ? null
+                        : Colors.lightBlue.shade50,
                     child: ListTile(
                       leading: const Icon(Icons.sports_bar),
                       title: Text(s.name),
@@ -142,10 +161,12 @@ class _BevSummary {
   final String unit;
   final double totalQuantity;
   final double totalCost;
+  final bool countsTowardTarget;
   const _BevSummary({
     required this.name,
     required this.unit,
     required this.totalQuantity,
     required this.totalCost,
+    required this.countsTowardTarget,
   });
 }

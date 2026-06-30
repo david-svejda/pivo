@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../models/user.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/users_provider.dart';
 
 class AdminUsersScreen extends ConsumerWidget {
@@ -14,6 +16,14 @@ class AdminUsersScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Správa uživatelů'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Odhlásit',
+            onPressed: () {
+              ref.read(currentUserProvider.notifier).setUser(null);
+              context.go('/login');
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.read(usersProvider.notifier).refresh(),

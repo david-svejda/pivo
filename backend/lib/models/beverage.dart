@@ -6,6 +6,7 @@ class Beverage {
   final double amountInStock;
   final double pricePerUnit;
   final String unit;
+  final bool countsTowardTarget;
 
   const Beverage({
     required this.id,
@@ -13,6 +14,7 @@ class Beverage {
     required this.amountInStock,
     required this.pricePerUnit,
     required this.unit,
+    required this.countsTowardTarget,
   });
 
   factory Beverage.fromRow(Row row) => Beverage(
@@ -21,6 +23,7 @@ class Beverage {
         amountInStock: (row['amount_in_stock'] as num).toDouble(),
         pricePerUnit: (row['price_per_unit'] as num).toDouble(),
         unit: row['unit'] as String,
+        countsTowardTarget: (row['counts_toward_target'] as int) != 0,
       );
 
   Map<String, dynamic> toJson() => {
@@ -29,5 +32,6 @@ class Beverage {
         'amountInStock': amountInStock,
         'pricePerUnit': pricePerUnit,
         'unit': unit,
+        'countsTowardTarget': countsTowardTarget,
       };
 }

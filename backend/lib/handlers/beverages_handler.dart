@@ -17,10 +17,11 @@ Router beveragesRouter(AppDatabase db) {
     final amount = (body['amountInStock'] as num?)?.toDouble() ?? 0;
     final price = (body['pricePerUnit'] as num?)?.toDouble() ?? 0;
     final unit = body['unit'] as String? ?? 'ks';
+    final counts = body['countsTowardTarget'] as bool? ?? false;
     if (name == null || name.trim().isEmpty) {
       return _error('name is required', 400);
     }
-    final bev = db.createBeverage(name.trim(), amount, price, unit);
+    final bev = db.createBeverage(name.trim(), amount, price, unit, counts);
     return _json(bev.toJson(), 201);
   });
 
@@ -32,10 +33,12 @@ Router beveragesRouter(AppDatabase db) {
     final amount = (body['amountInStock'] as num?)?.toDouble() ?? 0;
     final price = (body['pricePerUnit'] as num?)?.toDouble() ?? 0;
     final unit = body['unit'] as String? ?? 'ks';
+    final counts = body['countsTowardTarget'] as bool? ?? false;
     if (name == null || name.trim().isEmpty) {
       return _error('name is required', 400);
     }
-    final bev = db.updateBeverage(bevId, name.trim(), amount, price, unit);
+    final bev =
+        db.updateBeverage(bevId, name.trim(), amount, price, unit, counts);
     if (bev == null) return _error('not found', 404);
     return _json(bev.toJson());
   });

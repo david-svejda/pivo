@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../models/beverage.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/beverages_provider.dart';
 
 class StockScreen extends ConsumerWidget {
@@ -14,6 +16,14 @@ class StockScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Sklad'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Odhlásit',
+            onPressed: () {
+              ref.read(currentUserProvider.notifier).setUser(null);
+              context.go('/login');
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.read(beveragesProvider.notifier).refresh(),
@@ -60,7 +70,7 @@ class _BeverageTile extends ConsumerWidget {
       leading: const Icon(Icons.sports_bar),
       title: Text(beverage.name),
       subtitle: Text(
-          '${beverage.pricePerUnit.toStringAsFixed(0)} Kč / ${beverage.unit}'),
+          '${beverage.pricePerUnit.toStringAsFixed(0)} Kč / ${beverage.unit}${beverage.countsTowardTarget ? ' · do cíle' : ''}'),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -135,6 +145,7 @@ class _BeverageDialogState extends State<_BeverageDialog> {
   late final TextEditingController _price;
   late final TextEditingController _unit;
   bool _saving = false;
+  late bool _countsTowardTarget;
 
   @override
   void initState() {
@@ -146,6 +157,7 @@ class _BeverageDialogState extends State<_BeverageDialog> {
     _price = TextEditingController(
         text: b != null ? b.pricePerUnit.toStringAsFixed(0) : '');
     _unit = TextEditingController(text: b?.unit ?? 'ks');
+    _countsTowardTarget = b?.countsTowardTarget ?? false;
   }
 
   @override
@@ -171,6 +183,7 @@ class _BeverageDialogState extends State<_BeverageDialog> {
           amountInStock: double.parse(_amount.text),
           pricePerUnit: double.parse(_price.text),
           unit: _unit.text.trim(),
+          countsTowardTarget: _countsTowardTarget,
         );
       } else {
         await notifier.edit(
@@ -179,6 +192,7 @@ class _BeverageDialogState extends State<_BeverageDialog> {
           amountInStock: double.parse(_amount.text),
           pricePerUnit: double.parse(_price.text),
           unit: _unit.text.trim(),
+          countsTowardTarget: _countsTowardTarget,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -256,6 +270,13 @@ class _BeverageDialogState extends State<_BeverageDialog> {
                   if (double.tryParse(v) == null) return 'Číslo';
                   return null;
                 },
+              ),
+              const SizedBox(height: 4),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Počítá se do cíle'),
+                value: _countsTowardTarget,
+                onChanged: (v) => setState(() => _countsTowardTarget = v),
               ),
             ],
           ),
